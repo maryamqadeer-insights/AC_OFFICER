@@ -1,0 +1,6 @@
+streamlit
+supabase
+groq
+feedparser
+fpdf2
+python-docx

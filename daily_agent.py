@@ -17,7 +17,8 @@ FEEDS = [
     "https://www.dawn.com/feeds/business",
 ]
 
-sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+SUPABASE_URL = os.environ["SUPABASE_URL"].strip().strip('"').rstrip("/")
+sb = create_client(SUPABASE_URL, os.environ["SUPABASE_KEY"].strip().strip('"'))
 today = dt.datetime.now(ZoneInfo("Asia/Karachi")).date()
 today_s = today.isoformat()
 
@@ -55,7 +56,7 @@ Write original text in your own words. No markdown."""
 
 
 def generate(news_text):
-    client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    client = Groq(api_key=os.environ["GROQ_API_KEY"].strip())
     resp = client.chat.completions.create(
         model=GROQ_MODEL,
         messages=[{"role": "system", "content": PROMPT},
@@ -100,7 +101,7 @@ def send_all(edition):
     if not students:
         return
     pdf_b, docx_b = make_pdf(edition), make_docx(edition)
-    user, pw = os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"].replace(" ", "")
+    user, pw = os.environ["GMAIL_USER"].strip(), os.environ["GMAIL_APP_PASSWORD"].strip().replace(" ", "")
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
         smtp.login(user, pw)
         for s in students:
@@ -124,6 +125,11 @@ def send_all(edition):
 
 
 if __name__ == "__main__":
-    ed = get_or_create_edition()
-    send_all(ed)
-    print("Done.")
+    try:
+        print("Supabase host:", SUPABASE_URL.split("//")[-1])
+        ed = get_or_create_edition()
+        send_all(ed)
+        print("Done.")
+    except Exception as ex:
+        print(f"::error title=Agent failed::{type(ex).__name__}: {str(ex)[:500]}")
+        raise

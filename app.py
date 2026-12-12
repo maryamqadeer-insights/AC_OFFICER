@@ -49,8 +49,13 @@ if st.session_state.student is None:
                        "start_date": today.isoformat(),
                        "end_date": (today + dt.timedelta(days=plan - 1)).isoformat(),
                        "is_active": True, "last_sent_date": None}
-                db().table("students").upsert(row, on_conflict="email").execute()
-                st.session_state.student = get_student(email)
+                try:
+                    db().table("students").upsert(row, on_conflict="email").execute()
+                    st.session_state.student = get_student(email)
+                except Exception as ex:
+                    st.error("Database error (send me this message):")
+                    st.code(str(getattr(ex, "args", ex)))
+                    st.stop()
                 st.rerun()
 
     with tab_login:
@@ -138,3 +143,4 @@ with tabs[6]:
     st.download_button("⬇️ PDF download", make_pdf(ed), f"CSS_Notes_{chosen}.pdf", "application/pdf")
     st.download_button("⬇️ Word download", make_docx(ed), f"CSS_Notes_{chosen}.docx",
                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+

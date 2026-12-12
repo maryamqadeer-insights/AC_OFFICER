@@ -9,7 +9,9 @@ from supabase import create_client
 
 from doc_builder import make_pdf, make_docx
 
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+# Models tried in order; first one that works is used. Override with GROQ_MODEL secret if needed.
+MODELS = [m for m in [os.environ.get("GROQ_MODEL", "").strip(),
+                      "openai/gpt-oss-120b", "openai/gpt-oss-20b"] if m]
 FEEDS = [
     "https://www.dawn.com/feeds/home",
     "https://www.dawn.com/feeds/pakistan",
@@ -57,15 +59,23 @@ Write original text in your own words. No markdown."""
 
 def generate(news_text):
     client = Groq(api_key=os.environ["GROQ_API_KEY"].strip())
-    resp = client.chat.completions.create(
-        model=GROQ_MODEL,
-        messages=[{"role": "system", "content": PROMPT},
-                  {"role": "user", "content": news_text}],
-        temperature=0.3,
-        max_tokens=6000,
-        response_format={"type": "json_object"},
-    )
-    return json.loads(resp.choices[0].message.content)
+    last = None
+    for model in MODELS:
+        try:
+            print("Trying model:", model)
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[{"role": "system", "content": PROMPT},
+                          {"role": "user", "content": news_text[:9000]}],
+                temperature=0.3,
+                max_tokens=7000,
+                response_format={"type": "json_object"},
+            )
+            return json.loads(resp.choices[0].message.content)
+        except Exception as ex:
+            print("Model failed:", model, str(ex)[:300])
+            last = ex
+    raise last
 
 
 def get_or_create_edition():

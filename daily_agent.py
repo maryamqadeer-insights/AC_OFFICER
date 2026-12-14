@@ -117,16 +117,16 @@ def send_all(edition):
         for s in students:
             try:
                 msg = EmailMessage()
-                msg["Subject"] = f"CSS Daily Study Notes - {today_s}"
+                msg["Subject"] = f"AC OFFICER - Daily CSS Study Notes - {today_s}"
                 msg["From"] = user
                 msg["To"] = s["email"]
-                msg.set_content(f"Assalam o Alaikum {s['name']},\n\nAaj ke CSS study notes (PDF + Word) attached hain.\n"
+                msg.set_content(f"Assalam o Alaikum {s['name']},\n\nAaj ke AC OFFICER CSS study notes (PDF + Word) attached hain.\n"
                                 f"Quiz aur archive ke liye app kholein.\n\nBest of luck!")
                 msg.add_attachment(pdf_b, maintype="application", subtype="pdf",
-                                   filename=f"CSS_Notes_{today_s}.pdf")
+                                   filename=f"AC_OFFICER_Notes_{today_s}.pdf")
                 msg.add_attachment(docx_b, maintype="application",
                                    subtype="vnd.openxmlformats-officedocument.wordprocessingml.document",
-                                   filename=f"CSS_Notes_{today_s}.docx")
+                                   filename=f"AC_OFFICER_Notes_{today_s}.docx")
                 smtp.send_message(msg)
                 sb.table("students").update({"last_sent_date": today_s}).eq("id", s["id"]).execute()
                 print("Sent:", s["email"])

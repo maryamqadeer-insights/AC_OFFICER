@@ -68,7 +68,7 @@ def make_pdf(ed):
     pdf.set_auto_page_break(True, 15)
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 16)
-    pdf.multi_cell(0, 10, clean(f"CSS Daily Study Notes - {ed.get('edition_date', '')}"),
+    pdf.multi_cell(0, 10, clean(f"AC OFFICER - Daily CSS Study Notes - {ed.get('edition_date', '')}"),
                    new_x="LMARGIN", new_y="NEXT")
     for heading, items in build_sections(ed):
         pdf.ln(3)
@@ -83,7 +83,7 @@ def make_pdf(ed):
 
 def make_docx(ed):
     doc = Document()
-    doc.add_heading(f"CSS Daily Study Notes - {ed.get('edition_date', '')}", 0)
+    doc.add_heading(f"AC OFFICER - Daily CSS Study Notes - {ed.get('edition_date', '')}", 0)
     for heading, items in build_sections(ed):
         doc.add_heading(heading, 1)
         for it in items:
